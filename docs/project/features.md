@@ -1,0 +1,53 @@
+# Features
+
+## Core Features
+
+- **Global Leadership Pipeline**: 
+  - **End-to-End Automation**: Fully automated discovery -> evolution -> validation -> certification -> export.
+  - **Smart Search Brain**: Adaptive logic that learns from rejections (overfitting, low activity) and adjusts GA parameters or timeframes.
+  - **Real-time TUI Dashboard**: Advanced layout with live stats, best formula tracking, and robustness checklists.
+- **Indicator Generation**: Automatic search for profitable trading indicators.
+- **3D GPU Acceleration**: 
+  - Massive parallel evaluation of strategy populations across multiple Monte Carlo scenarios.
+  - Integration with Apple Silicon Metal via MLX for evolutionary / research-bar acceleration (see [Performance](../development/performance.md)).
+- **Dynamic Indicator Generation**:
+  - Generates novel indicators using genetic programming concepts.
+  - Creates random valid Python formulas from market data.
+  - **Evolutionary Optimization**: Improved fitness function weighting profit factor, returns, and drawdown with 3D GPU acceleration.
+- **Monte Carlo Robustness & Production Gate**:
+  - **Automated Certification**: Multi-stage validation including Black Swan tests, sensitivity analysis, and breaking point detection.
+  - **Robustness Scoring**: Final 0-100 score combining WFA efficiency, MC stability, and stress test resilience.
+  - **Return Shuffling**: Tests if profit is dependent on sequence.
+  - **Noise Injection**: Simulates market volatility and slippage.
+  - **Sensitivity Analysis**: Varies parameters by ±10% to ensure stability.
+  - **Walk-Forward Analysis**: Realistic out-of-sample validation.
+  - **Block Bootstrap**: Resamples contiguous blocks to preserve market structure.
+  - **Sequential Validation Mode**: Runs methods one-by-one with early termination to save time.
+  - **Dynamic Pass Threshold**: Configurable success criteria (e.g., 95% pass rate required).
+- **Data Management**:
+  - Fast Parquet-based storage.
+  - One-click Binance data downloader.
+- **Interactive CLI**:
+  - Arrow-key navigation for all configurations.
+  - Real-time progress bars with ETA.
+  - **Terminal Charts**: High-resolution candlestick charts directly in the console.
+- **Automated Verification**:
+  - Full test suite for algorithms and UI.
+  - Memory and CPU stress testing.
+- **Deployment**:
+  - Dockerized environment for reproducible results.
+  - Headless mode for server-side generation.
+- **Professional Metrics**:
+  - Sharpe, Sortino, Calmar ratios.
+  - Max Drawdown with duration analysis.
+  - Expectancy and Recovery factor.
+  - **Risk Management**:
+    - Built-in Stop Loss (SL) and Take Profit (TP) support.
+    - Configuration via Risk Ratio (e.g., 2:1, 3:1).
+    - Configurable presets (Conservative, Standard, Aggressive).
+  - Parallelized calculation for high efficiency.
+
+
+---
+
+📡 daily picks: [https://194-242-56-10.sslip.io/m/gh](https://194-242-56-10.sslip.io/m/gh)

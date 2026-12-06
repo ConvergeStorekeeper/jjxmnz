@@ -1,0 +1,182 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+*.o
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# celery beat schedule file
+celerybeat-schedule
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+ .env
+ .venv
+ env/
+ venv/
+ ENV/
+ env.bak/
+ venv.bak/
+ 
+ # Results and Images
+# Project data dirs (not the monte_neo.data package)
+/data/
+results/
+exports/
+*.png
+*.jpg
+*.jpeg
+*.gif
+# Keep this exception after every image pattern above: later rules win.
+!docs/assets/
+!docs/assets/**
+
+# Certs
+*.crt
+*.key
+*.pem
+*.p12
+*.pfx
+cert.pem
+key.pem
+
+# Profile stats
+ profile_stats.txt
+ 
+ # Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# Project specific
+data/raw/
+data/processed/
+data/results/
+*.parquet
+*.pkl
+*.h5
+.DS_Store
+
+# Written by scripts/build_docker_image.sh at image build time
+docker/verify/monte-neo.txt
+
+# LLM Integration (local wrapper)
+local_ai_wrapper.py
+__pycache__/
+site/
+site/
+runbook-work/
+
+# Private working files: never published
+docs/internal/
+scripts/internal/
+tests/internal/
+INTERNALS/
+
+# Strategy Lab: raw market data, ledgers and run state stay local; only metrics, verdicts and hashes are published
+strategy_lab/data/
+strategy_lab/work/
+strategy_lab/logs/
+
+# Strategy Lab verdicts and hashes are published (no price series inside)
+!strategy_lab/results/
+strategy_lab/work_round1/
+strategy_lab/data_extra/raw/
+strategy_lab/data_extra/processed/
+strategy_lab/data_extra/logs/
+strategy_lab/work_round2_oldrules/
+strategy_lab/data_wide/
+strategy_lab/data_etf/
+strategy_lab/forward/cache/
+strategy_lab/forward/*.log
+strategy_lab/forward/launchd.*
+strategy_lab/forward/run.lock

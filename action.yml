@@ -1,0 +1,251 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+name: Monte-Neo strategy verify
+description: Verify a trading-strategy backtest (look-ahead, costs, selection bias) and fail the job on REJECT.
+author: NeoZorK
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  ohlcv:
+    description: OHLCV table (.csv / .parquet) with open, high, low, close[, timestamp]
+    required: true
+  strategy:
+    description: Strategy file 'path.py[:func]' with func(df) -> positions
+    required: false
+    default: ""
+  signals:
+    description: Positions per bar file (.csv / .parquet / .npy), used when no strategy is given
+    required: false
+    default: ""
+  n-trials:
+    description: Number of variants tried before choosing this one (leave empty if unknown; the certificate then says it was not declared)
+    required: false
+    default: ""
+  commission-bps:
+    description: Commission per side (bps)
+    required: false
+    default: "5"
+  slippage-bps:
+    description: Slippage per side (bps)
+    required: false
+    default: "5"
+  funding-bps-per-bar:
+    description: "Funding charged on every open position, bps of its value per bar"
+    required: false
+    default: "0"
+  borrow-bps-per-bar:
+    description: "Borrow fee charged on short positions only, bps of their value per bar"
+    required: false
+    default: "0"
+  costs-file:
+    description: "Universes only: costs by symbol as a JSON file path or JSON text, e.g. {\"AAA\": {\"commission_bps\": 2, \"slippage_bps\": 1}, \"default\": {\"slippage_bps\": 10}}"
+    required: false
+    default: ""
+  sl-pct:
+    description: "Stop-loss in percent of the entry price, tested inside each bar (0 = off)"
+    required: false
+    default: "0"
+  tp-pct:
+    description: "Take-profit in percent of the entry price (0 = off)"
+    required: false
+    default: "0"
+  trail-pct:
+    description: "Trailing stop in percent from the best price since entry (0 = off)"
+    required: false
+    default: "0"
+  timeout:
+    description: "Seconds allowed per signal() call; the strategy runs in a worker process (empty: no limit)"
+    required: false
+    default: "600"
+  jobs:
+    description: "Worker processes for the strategy's probe calls: a number or 'auto'"
+    required: false
+    default: "1"
+  isolate:
+    description: "Run the strategy without network, subprocesses or file writes: 'true' or 'false'"
+    required: false
+    default: "false"
+  positions:
+    description: "Read signals as sign (+1/0/-1), weight (fraction of equity in [-1, 1]) or auto (default)"
+    required: false
+    default: auto
+  claim:
+    description: "What was claimed, as a JSON file path or JSON text (e.g. '{\"sharpe\": 2.1, \"total_return\": 0.85}'): a claim better than the verified result fails the check"
+    required: false
+  grid:
+    description: "Parameter grid as JSON (e.g. '{\"fast\": [10, 20]}'); the verifier runs the search and walk-forward"
+    required: false
+    default: ""
+  comment:
+    description: "Post (or update) a PR comment with the verdict: 'true' or 'false'. Needs pull-requests: write"
+    required: false
+    default: "false"
+  github-token:
+    description: Token used for the PR comment
+    required: false
+    default: ${{ github.token }}
+  fail-on:
+    description: "Lowest verdict that fails the job: REJECT (default), NEEDS_MORE_EVIDENCE or PASS_WITH_WARNINGS"
+    required: false
+    default: REJECT
+  signing-key:
+    description: "Ed25519 private key (PEM text) to sign the certificate; pass it from a repository secret such as MONTE_NEO_SIGNING_KEY"
+    required: false
+    default: ""
+  upload-certificate:
+    description: "Upload the certificate and its HTML report as a workflow artifact named monte-neo-certificate: 'true' or 'false'"
+    required: false
+    default: "false"
+  python-version:
+    description: Python version to run the verifier with
+    required: false
+    default: "3.11"
+
+outputs:
+  verdict:
+    description: PASS, PASS_WITH_WARNINGS, NEEDS_MORE_EVIDENCE or REJECT
+    value: ${{ steps.verify.outputs.verdict }}
+  certificate:
+    description: Path of the strategy-verdict/1 JSON certificate
+    value: ${{ steps.verify.outputs.certificate }}
+  key-id:
+    description: Key id of the signature (empty when the certificate is not signed)
+    value: ${{ steps.verify.outputs.key-id }}
+  html-report:
+    description: Path of the self-contained HTML report (equity vs buy and hold, checks, periods)
+    value: ${{ steps.verify.outputs.html-report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install Monte-Neo
+      shell: bash
+      env:
+        MN_SIGN: ${{ inputs.signing-key != '' }}
+        MN_PATH: ${{ github.action_path }}
+        MN_OHLCV: ${{ inputs.ohlcv }}
+        MN_SIGNALS: ${{ inputs.signals }}
+      run: |
+        extras=()
+        if [ "$MN_SIGN" = "true" ]; then extras+=(sign); fi
+        case "$MN_OHLCV $MN_SIGNALS" in *.parquet*) extras+=(parquet) ;; esac
+        if [ ${#extras[@]} -gt 0 ]; then
+          python -m pip install --quiet "$MN_PATH[$(IFS=,; echo "${extras[*]}")]"
+        else
+          python -m pip install --quiet "$MN_PATH"
+        fi
+    - name: Verify strategy
+      id: verify
+      shell: bash
+      env:
+        MN_OHLCV: ${{ inputs.ohlcv }}
+        MN_STRATEGY: ${{ inputs.strategy }}
+        MN_SIGNALS: ${{ inputs.signals }}
+        MN_TRIALS: ${{ inputs.n-trials }}
+        MN_COMMISSION: ${{ inputs.commission-bps }}
+        MN_SLIPPAGE: ${{ inputs.slippage-bps }}
+        MN_FUNDING: ${{ inputs.funding-bps-per-bar }}
+        MN_BORROW: ${{ inputs.borrow-bps-per-bar }}
+        MN_COSTS: ${{ inputs.costs-file }}
+        MN_SL: ${{ inputs.sl-pct }}
+        MN_TP: ${{ inputs.tp-pct }}
+        MN_TRAIL: ${{ inputs.trail-pct }}
+        MN_FAIL_ON: ${{ inputs.fail-on }}
+        MN_GRID: ${{ inputs.grid }}
+        MN_CLAIM: ${{ inputs.claim }}
+        MN_POSITIONS: ${{ inputs.positions }}
+        MN_TIMEOUT: ${{ inputs.timeout }}
+        MN_JOBS: ${{ inputs.jobs }}
+        MN_ISOLATE: ${{ inputs.isolate }}
+        MN_COMMENT: ${{ inputs.comment }}
+        MN_PR: ${{ github.event.pull_request.number }}
+        MN_SIGNING_KEY: ${{ inputs.signing-key }}
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        set +e
+        case "$MN_FAIL_ON" in
+          REJECT|NEEDS_MORE_EVIDENCE|PASS_WITH_WARNINGS) ;;
+          *) echo "::error::fail-on must be REJECT, NEEDS_MORE_EVIDENCE or PASS_WITH_WARNINGS (got '$MN_FAIL_ON')"; exit 3 ;;
+        esac
+        src=(--signals "$MN_SIGNALS")
+        if [ -n "$MN_STRATEGY" ]; then src=(--strategy "$MN_STRATEGY"); fi
+        extra=()
+        if [ -n "$MN_TRIALS" ]; then extra=(--n-trials "$MN_TRIALS"); fi
+        if [ -n "$MN_GRID" ]; then extra=(--grid "$MN_GRID"); fi
+        if [ -n "$MN_CLAIM" ]; then extra+=(--claim "$MN_CLAIM"); fi
+        if [ -n "$MN_COSTS" ]; then extra+=(--costs-file "$MN_COSTS"); fi
+        if [ -n "$MN_STRATEGY" ]; then
+          extra+=(--jobs "$MN_JOBS")
+          if [ -n "$MN_TIMEOUT" ]; then extra+=(--timeout "$MN_TIMEOUT"); fi
+          if [ "$MN_ISOLATE" = "true" ]; then extra+=(--isolate); fi
+        fi
+        cert="$RUNNER_TEMP/strategy-verdict.json"
+        html="$RUNNER_TEMP/strategy-verdict.html"
+        report="$RUNNER_TEMP/strategy-verdict.md"
+        sign=()
+        if [ -n "$MN_SIGNING_KEY" ]; then
+          key="$RUNNER_TEMP/monte-neo-signing.key"
+          (umask 077 && printf '%s\n' "$MN_SIGNING_KEY" > "$key")
+          trap 'rm -f "$key"' EXIT
+          sign=(--sign "$key")
+        fi
+        monte-neo verify --ohlcv "$MN_OHLCV" "${src[@]}" ${extra[@]+"${extra[@]}"} \
+          --commission-bps "$MN_COMMISSION" --slippage-bps "$MN_SLIPPAGE" --positions "$MN_POSITIONS" \
+          --funding-bps-per-bar "$MN_FUNDING" --borrow-bps-per-bar "$MN_BORROW" \
+          --sl-pct "$MN_SL" --tp-pct "$MN_TP" --trail-pct "$MN_TRAIL" \
+          --out "$cert" --html "$html" ${sign[@]+"${sign[@]}"}
+        code=$?
+        if [ -n "$MN_SIGNING_KEY" ]; then rm -f "$key"; fi
+        if [ "$code" -eq 3 ]; then exit 3; fi
+        verdict=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['verdict'])" "$cert")
+        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+        echo "certificate=$cert" >> "$GITHUB_OUTPUT"
+        echo "html-report=$html" >> "$GITHUB_OUTPUT"
+        key_id=$(python -c "import json,sys; print((json.load(open(sys.argv[1])).get('signature') or {}).get('key_id', ''))" "$cert")
+        echo "key-id=$key_id" >> "$GITHUB_OUTPUT"
+        python - "$cert" > "$report" <<'PY'
+        import json, sys
+        r = json.load(open(sys.argv[1]))
+        print("<!-- monte-neo-verdict -->")
+        sig = r.get("signature")
+        signed = f", signed by key `{sig['key_id']}`" if sig else ""
+        print(f"## Monte-Neo verdict: {r['verdict']}\n\nCertificate `{r['certificate_id']}`{signed}\n")
+        arl = r.get("arl")
+        if arl:
+            print(f"**{arl['headline']}** (rates the evidence, not the investment)\n")
+        g = r.get("grid")
+        if g:
+            wf = g["walk_forward"]
+            print(f"Grid: {g['n_combos']} combos, best `{g['best_params']}`, walk-forward OOS Sharpe/bar {wf['oos_sharpe']:+.4f}\n")
+        print("| check | status | summary |\n|---|---|---|")
+        for c in r["checks"]:
+            print(f"| {c['id']} | {c['status']} | {c['summary']} |")
+        for a in r["next_actions"]:
+            print(f"- {a}")
+        PY
+        cat "$report" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$MN_COMMENT" = "true" ] && [ -n "$MN_PR" ]; then
+          cid=$(gh api "repos/$GITHUB_REPOSITORY/issues/$MN_PR/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- monte-neo-verdict -->")) | .id' | tail -n 1)
+          if [ -n "$cid" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$cid" -F body=@"$report" > /dev/null
+          else
+            gh pr comment "$MN_PR" --repo "$GITHUB_REPOSITORY" --body-file "$report"
+          fi
+        fi
+        if [ "$code" -eq 2 ]; then exit 2; fi
+        if [ "$code" -eq 1 ] && [ "$MN_FAIL_ON" != "REJECT" ]; then exit 1; fi
+        if [ "$verdict" = "PASS_WITH_WARNINGS" ] && [ "$MN_FAIL_ON" = "PASS_WITH_WARNINGS" ]; then exit 1; fi
+        exit 0
+    - name: Upload certificate
+      if: ${{ always() && inputs.upload-certificate == 'true' && steps.verify.outputs.certificate != '' }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: monte-neo-certificate
+        path: |
+          ${{ steps.verify.outputs.certificate }}
+          ${{ steps.verify.outputs.html-report }}

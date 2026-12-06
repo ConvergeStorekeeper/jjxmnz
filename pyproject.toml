@@ -1,0 +1,264 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+[build-system]
+requires = ["hatchling>=1.24,<1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "monte-neo"
+dynamic = ["version"]
+description = "Independent verifier for trading strategies written by AI agents and humans: look-ahead probes, fee-aware economics, Deflated Sharpe, signed certificates, MCP server"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "NeoZorK" }
+]
+keywords = ["trading", "backtesting", "backtest-verification", "look-ahead-bias", "overfitting", "deflated-sharpe", "quant", "algorithmic-trading", "mcp", "mcp-server", "ai-agents", "claude-code"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+
+dependencies = [
+    # Verifier core: engine (numba), tables, CLI output
+    "numpy>=1.24",
+    "pandas>=2.0",
+    # Numba compiles the engines (about 100x faster); without it (PyPy, WebAssembly) the same code runs as Python
+    "numba>=0.58; platform_python_implementation == 'CPython' and sys_platform != 'emscripten'",
+    # numba before 0.68 cannot be installed on Python 3.15 (its build refuses the interpreter)
+    "numba>=0.68; python_version >= '3.15' and platform_python_implementation == 'CPython' and sys_platform != 'emscripten'",
+    "rich>=13.0",
+    # MCP server for coding agents (`monte-neo mcp`, `monte-neo-mcp`)
+    "mcp>=1.10",
+]
+
+
+[project.optional-dependencies]
+# Numba, where the base install skipped it or failed to load it
+fast = [
+    "numba>=0.58",
+    "numba>=0.68; python_version >= '3.15'",
+]
+# Read .parquet tables (about 150 MB)
+parquet = [
+    "pyarrow>=23.0.1",
+]
+# Interactive research CLI (`monte-neo` without a command), data storage, native build
+research = [
+    "pyarrow>=23.0.1",
+    "questionary>=2.0",
+    "prompt-toolkit>=3.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.2.2",
+    "pybind11>=2.10.0",
+]
+sign = [
+    "cryptography>=42",
+]
+apple = [
+    "mlx>=0.11.0; sys_platform == 'darwin'",
+    "pyobjc-framework-metal>=12.2.2; sys_platform == 'darwin'",
+    "pyobjc-framework-cocoa>=12.2.2; sys_platform == 'darwin'",
+]
+plot = [
+    "matplotlib>=3.10.8",
+    "seaborn>=0.13.2",
+    "mplfinance",
+    "plotext>=5.2",
+    "pillow>=12.3.0",
+]
+data = [
+    "binance-connector>=3.12.0",
+    # parquet inputs (verify, doctor, alpha) need a parquet engine
+    "pyarrow>=23.0.1",
+]
+ml = [
+    "lightgbm>=4.6.0",
+    "scikit-learn>=1.9.0",
+    "statsmodels>=0.14.6",
+    "scipy>=1.11",
+    "ta>=0.10",
+]
+server = [
+    "fastapi>=0.138.2",
+    "uvicorn>=0.49.0",
+    "redis>=8.0.1",
+    "psycopg2-binary>=2.9.12",
+]
+# Back-compat kitchen sink for local/dev parity with pre-0.16 installs
+full = [
+    "pyarrow>=23.0.1",
+    "questionary>=2.0",
+    "prompt-toolkit>=3.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.2.2",
+    "pybind11>=2.10.0",
+    "cryptography>=42",
+    "mlx>=0.11.0; sys_platform == 'darwin'",
+    "pyobjc-framework-metal>=12.2.2; sys_platform == 'darwin'",
+    "pyobjc-framework-cocoa>=12.2.2; sys_platform == 'darwin'",
+    "matplotlib>=3.10.8",
+    "seaborn>=0.13.2",
+    "mplfinance",
+    "plotext>=5.2",
+    "pillow>=12.3.0",
+    "binance-connector>=3.12.0",
+    "lightgbm>=4.6.0",
+    "scikit-learn>=1.9.0",
+    "statsmodels>=0.14.6",
+    "scipy>=1.11",
+    "ta>=0.10",
+    "fastapi>=0.138.2",
+    "uvicorn>=0.49.0",
+    "redis>=8.0.1",
+    "psycopg2-binary>=2.9.12",
+]
+dev = [
+    "pyarrow>=23.0.1",
+    "questionary>=2.0",
+    "prompt-toolkit>=3.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.2.2",
+    "pybind11>=2.10.0",
+    "pytest>=9.0.3",
+    "hypothesis>=6.100",
+    "pytest-cov>=4.1",
+    "pytest-asyncio>=0.21",
+    "pytest-xdist>=3.3",
+    "mypy>=1.5",
+    "ruff>=0.1",
+    "black>=26.3.1",
+    "pre-commit>=3.4",
+    "pandas-stubs",
+    "types-PyYAML",
+    "setuptools>=75.0",
+    "build>=1.2",
+    "twine>=5.0",
+    # test suite needs plot + exchange client modules
+    "matplotlib>=3.10.8",
+    "seaborn>=0.13.2",
+    "mplfinance",
+    "plotext>=5.2",
+    "pillow>=12.3.0",
+    "binance-connector>=3.12.0",
+    "scipy>=1.11",
+]
+mcp = [
+    "mcp>=1.10",
+]
+
+[project.urls]
+Homepage = "https://github.com/NeoZorK/Monte-Neo"
+Repository = "https://github.com/NeoZorK/Monte-Neo"
+Issues = "https://github.com/NeoZorK/Monte-Neo/issues"
+Changelog = "https://github.com/NeoZorK/Monte-Neo/blob/main/docs/project/CHANGELOG.md"
+Documentation = "https://neozork.github.io/Monte-Neo/"
+
+[dependency-groups]
+dev = [
+    "pyarrow>=23.0.1",
+    "questionary>=2.0",
+    "prompt-toolkit>=3.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.2.2",
+    "pybind11>=2.10.0",
+    "pytest>=9.0.3",
+    "hypothesis>=6.100",
+    "pytest-cov>=4.1",
+    "pytest-asyncio>=0.21",
+    "pytest-xdist>=3.3",
+    "mypy>=1.5",
+    "ruff>=0.1",
+    "black>=26.3.1",
+    "pre-commit>=3.4",
+    "pandas-stubs",
+    "types-PyYAML",
+    "setuptools>=75.0",
+    "scipy>=1.11",
+]
+
+[project.scripts]
+monte-neo = "monte_neo.cli.entry:main"
+monte-neo-verify = "monte_neo.cli.verify_cmd:main"
+monte-neo-mcp = "monte_neo.mcp.server:main"
+
+[tool.hatch.version]
+path = "src/monte_neo/_version.py"
+pattern = '__version__ = "v(?P<version>[^"]+)"'
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/monte_neo"]
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v --tb=short"
+filterwarnings = []
+markers = [
+    "stress: larger workloads / longer series",
+    "performance: throughput smoke checks (not public claims)",
+]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = false
+warn_unused_configs = true
+ignore_missing_imports = true
+disable_error_code = ["no-any-return", "arg-type", "var-annotated", "operator"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+extend-exclude = ["paper"]  # standalone reproduction scripts of the preprint, not part of the package
+lint.select = ["E", "F", "I", "N", "W", "UP"]
+lint.ignore = ["E501", "E701", "F841", "E741", "W293"]
+
+[tool.ruff.lint.per-file-ignores]
+# research scripts and example strategies use mathematical notation (E, F, D, M) and path-bootstrap imports
+"scripts/strategy_lab/*" = ["N802", "N803", "N806", "E402", "E731"]
+"examples/strategies/*" = ["N802", "N803", "N806", "E402", "E731"]
+
+[tool.black]
+target-version = ["py311"]
+line-length = 100
+
+[tool.coverage.run]
+source_pkgs = ["monte_neo"]
+branch = false
+omit = [
+    "*/monte_neo/cli/menu/*",
+    "*/monte_neo/core/native/metal_engine.py",
+    "*/monte_neo/core/mlx_*.py",
+    "*/monte_neo/core/gpu_lazy.py",
+    "*/monte_neo/core/gpu_scenarios.py",
+    "*/monte_neo/core/acceleration/*",
+    "*/monte_neo/metrics/numba_funcs.py",
+    "*/monte_neo/indicators/numba_funcs.py",
+    "*/monte_neo/backtest/core_numba.py",
+    "*/monte_neo/oms/accel/match_numba.py",
+    "*/monte_neo/oms/accel/match_l2_numba.py",
+]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]

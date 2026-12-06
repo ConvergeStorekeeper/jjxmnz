@@ -1,0 +1,506 @@
+# Monte-Neo v0.59.1
+
+A simplified guide to the Monte-Neo file structure.
+
+## Format: [file path] - [description]
+
+### Root Configuration
+- docs/index.md - Public docs site landing page (MkDocs Home / site root)
+- docs/docs-map.md - Docs file map (maintenance index)
+- docs/stylesheets/extra.css - MkDocs Material extras (compact badges/logo)
+- docs/assets/logo-mark.png - Compact theme logo / favicon (96px)
+- docs/assets/logo-header.png - Compact header logo (128px)
+- docs/assets/demo-repair.gif, demo-alpha.gif, demo-dossier.gif - v0.53 demos (scripts/make_repair_gif.py, make_alpha_gif.py, make_dossier_gif.py; lines copied from real runs)
+- docs/assets/reports/dossier-sr11-7.html, repair-flicker.html - Example institutional reports (scripts/make_institutional_gallery.py)
+- examples/reference_alpha/, examples/ml_fit_predict.py, llm_news_signal.py, allocator_dd.py - v0.53 examples
+- README.md - Main project documentation
+- CLAUDE.md - Agent instructions (authorship rule: NeoZorK only, no AI attribution)
+- .claude/settings.json - Claude Code project settings (built-in attribution disabled)
+- pyproject.toml - Python package configuration and dependencies
+- uv.lock - Lockfile for consistent environment management
+- LICENSE - MIT License
+- CITATION.cff - Citation metadata (GitHub "Cite this repository")
+- glama.json - Glama MCP catalogue ownership claim
+- SECURITY.md - Vulnerability reporting (GitHub Security Advisories)
+- .github/workflows/pypi-smoke.yml - PyPI bare-install smoke (schedule / dispatch / release)
+- .github/workflows/docker.yml - Manual rebuild of the GHCR verifier image for a release (scripts/build_docker_image.sh)
+- .github/workflows/verify-action.yml - Self-test of action.yml (leaky strategy must be rejected)
+- .github/workflows/publish.yml - Tag-driven PyPI publish + GitHub Release from CHANGELOG + GHCR image
+- .github/workflows/release.yml - Manual release: version check, tag as NeoZorK, start publish
+- scripts/verify_pypi_install.sh - Installs a release from PyPI into a clean venv and runs verify, recheck, signing, bench and MCP (run by publish.yml after each release and weekly)
+- CONTRIBUTING.md - Root pointer to contributing guide
+- .gitignore - Git exclusion rules
+- .env.example - Environment variables template
+
+### Project Information (docs/project/)
+- docs/project/project-idea.md - The philosophy and vision behind Monte-Neo
+- docs/project/vision.md - Original design goals and core principles
+- docs/project/project-structure.md - Deep dive into physical directory layout
+- docs/project/features.md - Detailed overview of framework features
+- docs/project/dynamic_indicators.md - Explanation of dynamic indicator generation
+- docs/project/ROADMAP.md - Development roadmap and milestones (v0.51.0)
+- docs/project/CHANGELOG.md - Release changelog (current: v0.51.0)
+- docs/project/backtest_engine.md - Fee-aware research bar engine
+- docs/project/oms_engine.md - Paper OMS (bar + tick/L2) + venue adapters
+- docs/assets/monteneo-logo.png - Project logo (original, with the old tagline)
+- docs/assets/logo-sphere.png - Logo mark without text (transparent)
+- docs/assets/social-preview.png - 1280×640 banner: README hero and GitHub social preview
+- docs/assets/report-leak.png - Screenshot of the HTML report of a rejected strategy (README, from `docs/assets/reports/leak.html`)
+- docs/assets/demo-verify.gif - Animated demo: leaky agent strategy → fix → honest verdict (scripts/make_demo_gif.py)
+- docs/assets/demo-arrival.gif - Animated demo: a strategy that lives on data it could not have seen, and an honest one (scripts/make_arrival_gif.py)
+- docs/guides/carry.md - Delta-neutral carry in the full verifier: funding as P&L, basis accuracy, accrual sample, future-funding probe, margin, baskets
+- docs/guides/research.md - Honest strategy search: fixed split, ledger, pre-registered batches, family statistics, one sealed holdout, breadth
+- docs/guides/research-lessons.md - Lessons from the Strategy Lab (November 2026): failed and passed holdouts, hidden trials, single-strategy attribution, testnet evidence
+- docs/guides/fast-evidence.md - replication on markets outside the search, walk-forward gate of the parameter family, sequential forward test, honest horizons
+- docs/guides/catalog-tools.md - `catalog compat` (venues and connectors from the requirements) and `catalog novelty` (correlation and marginal Sharpe to a catalog)
+- docs/guides/deploy.md - `monte-neo deploy`: forward record of a verified strategy on the Binance spot demo testnet, evidence journal, dashboard, anchors
+- docs/guides/registry.md - `monte-neo registry`: list, show, import (hashes checked against the Protocolith ledger) and try any public strategy, then deploy it
+- src/monte_neo/registry/client.py, trial.py, pipeline.py - registry index, hash and ledger checks, single-symbol try, and `try` for any record with the registry's hash-checked reproduction pipeline
+- docs/guides/arrival-time.md - Latency audit guide: arrival look-ahead, the delay where the profit vanishes, latency Monte Carlo, recorder, limits
+- docs/marketing/launch-kit.md - Ready-to-post launch texts, GitHub About text, catalogue entries
+- docs/marketing/article-six-ways.md - Article draft: six ways an agent's backtest lies
+- docs/project/BRANCHING.md - Branch and version policy
+- docs/project/v0.0.5_plan.md - Development plan for v0.0.5
+- docs/project/tech-stack.md - Technology stack and performance targets
+- docs/en/COMMERCIAL.md - Commercial notes (English)
+- docs/METAL_NATIVE_BUILD.md - Native Metal extension build notes
+
+### Setup & Configuration (docs/setup/)
+- docs/setup/installation.md - Installation instructions for users and developers
+- docs/setup/development-setup.md - Guide for setting up the dev environment
+- docs/setup/auth.md - Authentication and Binance API key setup
+- docs/setup/user-settings.md - Configuration and environment variable guide
+
+### Development (docs/development/)
+- docs/development/rules.md - Project-specific rules and conventions
+- docs/development/testing.md - Testing strategy and execution guide
+- docs/development/performance.md - Performance notes and benchmarks
+- docs/development/generation_mechanics.md - Deep dive into generator and dynamic indicator logic
+- docs/development/external-libs.md - List and purpose of external dependencies
+- docs/development/api-documentation.md - Guide to API and code documentation
+- docs/development/CLAUDE.md - AI assistant guide and coding conventions
+
+### Guides & Examples (docs/guides/, docs/examples/)
+- docs/guides/quick-start.md - 3-step guide to get started
+- docs/guides/FAQ.md - Metal vs Numba, install, no-hang gate, PyPI timing
+- docs/guides/agents.md - Use the verifier from Claude Code / Codex / Gemini / Cursor / GitHub Actions
+- docs/guides/honesty-bench.md - Agent Backtest Honesty Bench: layout, metrics, fair-play rules
+- docs/verify.md - Browser page that checks a certificate's Ed25519 signature (docs/assets/verify-certificate.js)
+- docs/paper/methodology.md - Technical note on the verification method (probes, costs, selection, certificates, Trap Suite evaluation)
+- docs/paper/papers.md - Papers: published and planned, with status and links
+- docs/marketing/trap-of-the-week.md - Twelve weekly post drafts built on Trap Suite strategies, with measured verdicts
+- packaging/conda-forge/meta.yaml - conda-forge recipe draft (not built)
+- .github/ISSUE_TEMPLATE/false_accusation.yml - Issue form for false accusations of honest strategies
+- docs/guides/alpha.md - monte-neo alpha: signal power (IC, decay, quantiles, placebos) and implementability (impact, capacity, shorts, rebalance day)
+- docs/guides/policy-trials-cutoff.md - verify --policy (TOML thresholds), --trials-from (MLflow, Optuna, W&B), team ledger, --model-cutoff
+- docs/guides/ml-and-events.md - fit/predict protocol (walk-forward run by the verifier, ml_refit_gap, ml_cv_overlap) and --events joined by publication time
+- docs/guides/phantom-profit.md - verify --legs, --null-test, --demo-phantom: phantom mean reversion in pairs and spread strategies
+- examples/phantom_pairs/ - pairs_buggy.py, pairs_fixed.py, make_legs.py: the wrong and the right booking of a rolling hedge
+- src/monte_neo/verify/legs.py, nulltest.py, phantom.py - legs accounting check, random-walk null test, reference pairs model
+- src/monte_neo/cli/legs_cmd.py - CLI for --legs, --null-test, --demo-phantom
+- tests/unit/test_phantom_legs.py - phantom-profit tests
+- tests/unit/test_returns_idle.py - idle (zero) periods vs round_numbers and zero_kink
+- tests/unit/test_series_checks.py - data_integrity and ARL for returns/legs
+- docs/guides/pairs-econometrics.md - verify --legs --pairs-checks: cointegration, structural breaks, pair-selection bias, legging and borrow risk
+- src/monte_neo/verify/pairs_unitroot.py, pairs_johansen.py, pairs_stability.py, pairs_breaks.py - ADF, Engle-Granger, KPSS, half-life, Johansen, rolling hedge ratio and cointegration, CUSUM, Chow, sup-Wald, Bai-Perron (numpy only)
+- src/monte_neo/verify/pairs_selection.py, pairs_legging.py, pairs_verify.py - pair-selection deflation, second-leg delay and borrow scenarios, the check rows
+- tests/unit/test_pairs_math.py, test_pairs_verify.py - tests on processes with a known answer, and end-to-end verdicts
+- docs/catalog/README.md - strategy catalog overview: 24 types, 100 strategies, how to read it
+- docs/catalog/INDEX.md - catalog index
+- docs/catalog/TYPES.md - the 24 strategy types
+- docs/catalog/TAXONOMY.md - catalog taxonomy: 24 categories, depth 4, facets, type tag and type mask, labelling command
+- docs/catalog/labels.json, scripts/catalog_migrate.py - labels of the catalog records by catalog-rules/1 and their generator
+- docs/catalog/REGISTRY.md - public strategy registry: what it holds and how records get there
+- docs/catalog/RESULTS.md - verified results per catalog strategy (generated from Strategy Lab data via lab_map.json)
+- docs/catalog/WHAT_DID_NOT_WORK.md - rejected and no-evidence results with computed reasons (generated)
+- docs/catalog/lab_results.py, docs/catalog/lab_map.json - generator input for the two pages above
+- docs/catalog/PROTOCOL.md - test protocol for catalog strategies
+- docs/catalog/IMPLEMENTATION_PLAN.md - implementation plan
+- docs/catalog/strategies.yaml, types.yaml, traps.yaml, build_catalog.py - catalog data and the generator of the cards
+- docs/catalog/strategies_mn.yaml - catalog extension MN-1: market-neutral and arbitrage strategies with worst scenarios
+- docs/catalog/strategies_x2.yaml - catalog extension X-2: coverage gaps (market making, order flow, ML, long volatility, portfolio construction, controls)
+- docs/catalog/cards/accruals.md - catalog card
+- docs/catalog/cards/adx_trend.md - catalog card
+- docs/catalog/cards/all_weather.md - catalog card
+- docs/catalog/cards/always_flat.md - catalog card
+- docs/catalog/cards/avellaneda_lee_pca.md - catalog card
+- docs/catalog/cards/avellaneda_stoikov.md - catalog card
+- docs/catalog/cards/bab.md - catalog card
+- docs/catalog/cards/gueant_mm.md - catalog card (extension X-2)
+- docs/catalog/cards/grid_mm_crypto.md - catalog card (extension X-2)
+- docs/catalog/cards/rebate_capture.md - catalog card (extension X-2)
+- docs/catalog/cards/obi_signal.md - catalog card (extension X-2)
+- docs/catalog/cards/vpin_filter.md - catalog card (extension X-2)
+- docs/catalog/cards/lead_lag_crypto.md - catalog card (extension X-2)
+- docs/catalog/cards/index_arb.md - catalog card (extension X-2)
+- docs/catalog/cards/dispersion_trade.md - catalog card (extension X-2)
+- docs/catalog/cards/gkx_trees.md - catalog card (extension X-2)
+- docs/catalog/cards/tail_hedge_puts.md - catalog card (extension X-2)
+- docs/catalog/cards/vix_term_timing.md - catalog card (extension X-2)
+- docs/catalog/cards/black_litterman.md - catalog card (extension X-2)
+- docs/catalog/cards/kelly_fraction.md - catalog card (extension X-2)
+- docs/catalog/cards/beta_hedge_overlay.md - catalog card (extension X-2)
+- docs/catalog/cards/mvrv_onchain.md - catalog card (extension X-2)
+- docs/catalog/cards/listing_effect.md - catalog card (extension X-2)
+- docs/catalog/cards/dex_cex_arb.md - catalog card (extension X-2)
+- docs/catalog/cards/copy_top_traders.md - catalog card (extension X-2)
+- docs/catalog/cards/martingale_control.md - catalog card (extension X-2)
+- docs/catalog/cards/averaging_down_control.md - catalog card (extension X-2)
+- docs/catalog/cards/crypto_basis_reversion.md - catalog card (extension MN-1)
+- docs/catalog/cards/crypto_pairs_basket.md - catalog card (extension MN-1)
+- docs/catalog/cards/cross_exchange_basis.md - catalog card (extension MN-1)
+- docs/catalog/cards/triangular_crypto.md - catalog card (extension MN-1)
+- docs/catalog/cards/funding_xs_neutral.md - catalog card (extension MN-1)
+- docs/catalog/cards/crypto_bab.md - catalog card (extension MN-1)
+- docs/catalog/cards/futures_calendar_spread.md - catalog card (extension MN-1)
+- docs/catalog/cards/delta_hedged_short_vol.md - catalog card (extension MN-1)
+- docs/catalog/cards/stablecoin_depeg_arb.md - catalog card (extension MN-1)
+- docs/catalog/cards/ratio_trend_btc_eth.md - catalog card (extension MN-1)
+- docs/catalog/cards/bh_btc.md - catalog card
+- docs/catalog/cards/bh_eth.md - catalog card
+- docs/catalog/cards/bh_spy.md - catalog card
+- docs/catalog/cards/blb_ma_1_150.md - catalog card
+- docs/catalog/cards/bollinger_breakout.md - catalog card
+- docs/catalog/cards/bollinger_mr.md - catalog card
+- docs/catalog/cards/bond_rolldown.md - catalog card
+- docs/catalog/cards/btc_eth_ratio.md - catalog card
+- docs/catalog/cards/bxm_buywrite.md - catalog card
+- docs/catalog/cards/cash_and_carry.md - catalog card
+- docs/catalog/cards/collar_cll.md - catalog card
+- docs/catalog/cards/commodity_carry.md - catalog card
+- docs/catalog/cards/constant_mix.md - catalog card
+- docs/catalog/cards/convert_arb.md - catalog card
+- docs/catalog/cards/cppi.md - catalog card
+- docs/catalog/cards/crypto_equal_weight.md - catalog card
+- docs/catalog/cards/crypto_funding_carry.md - catalog card
+- docs/catalog/cards/crypto_tsmom.md - catalog card
+- docs/catalog/cards/crypto_xs_mom.md - catalog card
+- docs/catalog/cards/cum_rsi2.md - catalog card
+- docs/catalog/cards/dca_monthly.md - catalog card
+- docs/catalog/cards/dogs_of_dow.md - catalog card
+- docs/catalog/cards/donchian_20_10.md - catalog card
+- docs/catalog/cards/donchian_55_20.md - catalog card
+- docs/catalog/cards/dual_momentum_gem.md - catalog card
+- docs/catalog/cards/eaa_keller.md - catalog card
+- docs/catalog/cards/eg_pairs.md - catalog card
+- docs/catalog/cards/equal_weight_1n.md - catalog card
+- docs/catalog/cards/erc_risk_parity.md - catalog card
+- docs/catalog/cards/faber_sma10.md - catalog card
+- docs/catalog/cards/fifty_two_week_high.md - catalog card
+- docs/catalog/cards/fomc_drift.md - catalog card
+- docs/catalog/cards/fx_carry_g10.md - catalog card
+- docs/catalog/cards/fx_momentum.md - catalog card
+- docs/catalog/cards/gatev_pairs.md - catalog card
+- docs/catalog/cards/global_carry.md - catalog card
+- docs/catalog/cards/golden_cross.md - catalog card
+- docs/catalog/cards/grid_trading.md - catalog card
+- docs/catalog/cards/gross_profitability.md - catalog card
+- docs/catalog/cards/halloween.md - catalog card
+- docs/catalog/cards/hml_value.md - catalog card
+- docs/catalog/cards/hop_trend.md - catalog card
+- docs/catalog/cards/hrp.md - catalog card
+- docs/catalog/cards/ibs.md - catalog card
+- docs/catalog/cards/ichimoku_cloud.md - catalog card
+- docs/catalog/cards/index_inclusion.md - catalog card
+- docs/catalog/cards/industry_momentum.md - catalog card
+- docs/catalog/cards/inverse_vol.md - catalog card
+- docs/catalog/cards/iron_condor.md - catalog card
+- docs/catalog/cards/ivy_five.md - catalog card
+- docs/catalog/cards/johansen_basket.md - catalog card
+- docs/catalog/cards/jt_momentum_12_1.md - catalog card
+- docs/catalog/cards/kalman_pairs.md - catalog card
+- docs/catalog/cards/low_vol_ang.md - catalog card
+- docs/catalog/cards/ls_composite.md - catalog card
+- docs/catalog/cards/macd_12_26_9.md - catalog card
+- docs/catalog/cards/macro_regimes.md - catalog card
+- docs/catalog/cards/magic_formula.md - catalog card
+- docs/catalog/cards/martingale_doubling.md - catalog card
+- docs/catalog/cards/max_diversification.md - catalog card
+- docs/catalog/cards/mean_variance_naive.md - catalog card
+- docs/catalog/cards/merger_arb.md - catalog card
+- docs/catalog/cards/min_variance.md - catalog card
+- docs/catalog/cards/ou_pairs.md - catalog card
+- docs/catalog/cards/overnight_drift.md - catalog card
+- docs/catalog/cards/paa_keller.md - catalog card
+- docs/catalog/cards/pead.md - catalog card
+- docs/catalog/cards/permanent_portfolio.md - catalog card
+- docs/catalog/cards/piotroski_f.md - catalog card
+- docs/catalog/cards/put_write.md - catalog card
+- docs/catalog/cards/qmj_quality.md - catalog card
+- docs/catalog/cards/random_entry_null.md - catalog card
+- docs/catalog/cards/residual_momentum.md - catalog card
+- docs/catalog/cards/rsi2_connors.md - catalog card
+- docs/catalog/cards/short_straddle.md - catalog card
+- docs/catalog/cards/short_vix_futures.md - catalog card
+- docs/catalog/cards/sixty_forty.md - catalog card
+- docs/catalog/cards/sma200_filter.md - catalog card
+- docs/catalog/cards/smb_size.md - catalog card
+- docs/catalog/cards/st_reversal_1m.md - catalog card
+- docs/catalog/cards/svxy_short_vol_etp.md - catalog card
+- docs/catalog/cards/tail_trend_vol_scaled.md - catalog card
+- docs/catalog/cards/target_date_glide.md - catalog card
+- docs/catalog/cards/three_down_days.md - catalog card
+- docs/catalog/cards/three_fund.md - catalog card
+- docs/catalog/cards/tsmom_long_only.md - catalog card
+- docs/catalog/cards/tsmom_mop.md - catalog card
+- docs/catalog/cards/turn_of_month.md - catalog card
+- docs/catalog/cards/value_averaging.md - catalog card
+- docs/catalog/cards/vol_managed_mm.md - catalog card
+- docs/catalog/cards/vol_target_10.md - catalog card
+- docs/catalog/cards/yield_curve_timing.md - catalog card
+- docs/catalog/cards/zscore_mr.md - catalog card
+- paper/phantom-mean-reversion/ - preprint "Phantom Mean Reversion": main.tex, figures, code (phantom_mr_sim.py, other_hedges.py, make_figures.py), results, build_arxiv.sh
+- docs/guides/returns-due-diligence.md - verify --returns: smoothing, zero kink, implausible consistency, significance, benchmark
+- docs/guides/dossier-readiness-monitor.md - monte-neo dossier (frameworks SR 11-7, SS1/23, RTS 6), Alpha Readiness Level 1-9, monte-neo monitor
+- docs/guides/reference-alpha.md - Reference alpha 1 (trend following): rules, expectations, when it works and fails, measured verdicts
+- docs/guides/alpha-calibration.md - Generated: false alarms and power of the alpha checks on zoo A15 traps and honest twins
+- tests/zoo/test_zoo_alpha.py, alpha_cases.py; scripts/alpha_calibration.py - zoo A15 (alpha traps and twins) and its calibration
+- docs/guides/repair.md - monte-neo repair: protocol, catalogue R1-R11, outcomes, zoo A16
+- docs/guides/discover.md - monte-neo discover: verified indicator search (gate, effective trials, search null, lockbox)
+- scripts/gen_profiles_doc.py - writes the generated profile tables into docs/guides/profiles.md
+- scripts/check_english_only.py - Language guard: fails on Cyrillic text or private working files in tracked files, PR titles, PR descriptions and commit messages
+- scripts/mutation_check.py - Mutation check of the verifier core
+- tests/unit/test_mutation_pins.py - Exact values and boundaries pinned after the mutation check
+- docs/guides/local-agents.md - Local agents: Qwen Code, a model served by Ollama, bench run with --base-url, failure messages
+- docs/guides/real-data-and-wild-corpus.md - Honesty Bench run commands, discover on real markets, wild scan, why real Freqtrade and Lean runs
+- scripts/fetch_market_data.py, real_markets_run.py, wild_scan.py, wild_clone.sh - Real data and wild scan tools
+- src/monte_neo/__main__.py - python -m monte_neo
+- docs/guides/repaint.md - Repainting: history and forming-bar probes, lint rules, fixes
+- docs/guides/workflow-tools.md - history, register, oracle, portfolio, doctor
+- docs/guides/discover-calibration.md - Generated: discover on noise and the power to find a planted edge
+- scripts/discover_calibration.py - Builds the discover calibration page
+- src/monte_neo/verify/repaint.py - Repaint probes (history, forming bar)
+- src/monte_neo/verify/chainlog.py, history.py, register.py, oracle.py, portfolio.py, doctor.py, returns.py - Project tools of stage 10
+- src/monte_neo/cli/tools_cmd.py - history, register, oracle, portfolio, doctor commands
+- docs/guides/ledger-and-fixes.md - Trial ledger (--ledger) and suggested causal rewrites (--suggest-fix)
+- docs/guides/honesty-scorecard.md - Generated scorecard of the hypothesis zoo (Wilson intervals, known gaps)
+- scripts/zoo_scorecard.py - Builds the honesty scorecard from the zoo
+- tests/zoo/ - Hypothesis zoo: leak and honest mechanisms, disguises, independent oracle, data defects, claims, metamorphic relations, known gaps
+- src/monte_neo/discover/ - Verified indicator search (DSL, search, causality gate, canaries)
+- src/monte_neo/verify/ledger.py - Append-only trial ledger
+- src/monte_neo/verify/filelock.py - Cross-process file lock for the team ledger
+- src/monte_neo/verify/trials_import.py - --trials-from: trial counts from MLflow, Optuna, W&B, CSV, ledgers
+- src/monte_neo/verify/policy.py - --policy: an institution's thresholds as TOML, the policy row, apply_policy
+- src/monte_neo/verify/cutoff.py - --model-cutoff: does the edge survive a model's training cutoff
+- src/monte_neo/verify/model_protocol.py, model_rows.py - fit/predict protocol, ml_refit_gap, ml_cv_overlap
+- src/monte_neo/verify/events.py, events_checks.py, events_run.py - --events: load, join by publication time, quality, pit_events
+- src/monte_neo/verify/returns_dd.py, returns_dd_checks.py - verify --returns: due diligence on a return series
+- src/monte_neo/verify/series_checks.py - data_integrity row and honest ARL for returns/legs inputs (no OHLCV)
+- src/monte_neo/cli/returns_cmd.py - verify --returns and --demo-returns
+- src/monte_neo/dossier/ - validation-dossier/1: framework maps, build, HTML
+- src/monte_neo/readiness.py - Alpha Readiness Level 1-9
+- src/monte_neo/verify/live.py, live_seq.py - live-monitor/1: live vs backtest, slippage, CUSUM/SPRT, track needed
+- src/monte_neo/cli/dossier_cmd.py, monitor_cmd.py - monte-neo dossier and monte-neo monitor
+- examples/reference_alpha/ - Reference alpha 1: trend_v1.py, make_data.py, README
+- src/monte_neo/repair/ - repair-report/1: runtime transforms, catalogue and repaired file, protocol, report, demo
+- src/monte_neo/cli/repair_cmd.py - monte-neo repair
+- tests/zoo/test_zoo_repair.py - zoo A16: repair never reports REPAIRED on a leaking trap over a random walk
+- src/monte_neo/disclaimer.py - The one 'not investment advice' text for reports, CLI, MCP and docs
+- src/monte_neo/alpha/ - monte-neo alpha: panel alignment, signal power (A), attribution and self-built factors (B), value to a book (C), implementability (D), robustness (E), multiple testing (F), data and process (G), risk (I), alpha-report/1 with the readiness level
+- src/monte_neo/cli/alpha_cmd.py, policy_cmd.py - monte-neo alpha and monte-neo policy commands
+- .github/ISSUE_TEMPLATE/agent_report.yml - Report form for running Monte-Neo from a coding agent
+- src/monte_neo/verify/fixes.py - Causal rewrites for suggest_fix
+- src/monte_neo/cli/discover_cmd.py - monte-neo discover command
+- docs/guides/frameworks.md - Adapters (vectorbt, Freqtrade, Lean, Zipline, fills), Jupyter display, pandas accessor, pre-commit, badge, Docker image
+- docs/guides/verifier-gaps.md - checks added after the coverage audit and the known-error benchmark with measured rates
+- docs/guides/trap-suite.md - Trap Suite catalogue (83 traps, 36 honest controls) and how to contribute a trap
+- src/monte_neo/bench/ - Honesty Bench (verify agent submissions, compare claims, leaderboard; v1 tasks + answer key)
+- src/monte_neo/cli/bench_cmd.py - `monte-neo bench` command
+- scripts/make_example_bench.py - Builds an example bench from the Trap Suite
+- src/monte_neo/bench/public_run.py - `bench prepare` / `bench collect`: clean aliased workspaces for a public run
+- scripts/honesty_bench_run.sh - Runs coding agents headless over bench workspaces, one session per task, with transcripts
+- docs/api/verify.md - Strategy verifier API, checks, verdicts, strategy-verdict/1 certificate
+- docs/examples/README.md - Standalone script examples (Placeholder)
+- docs/api/README.md - API reference (Placeholder)
+
+### Docker (docker/)
+- docker/Dockerfile - Multi-stage Docker build using uv
+- docker/docker-compose.yml - Docker Compose: dev shell plus `headless` profile (verify, strategy-lab)
+- docs/setup/platforms.md - Platform and Python support matrix (what is verified, what is only prepared)
+- scripts/win_smoke.ps1 - PowerShell smoke for Windows (prepared, never run yet)
+- scripts/py_matrix.sh - Full test suite on several Python versions, one at a time, resumable
+- scripts/perf_baseline.py - Wall time and peak memory of verify, alpha and research on reference sizes
+- docker/verify/Dockerfile - Verifier image for untrusted strategy code (engines precompiled, runs as nobody)
+
+### Source Code (src/monte_neo/)
+- src/monte_neo/_version.py - Central version management (v0.51.0)
+- src/monte_neo/verify/ - Strategy verifier (ingest, single and universe markets, data quality, look-ahead probes, outside-data watch, strategy workers (jobs, timeout, isolation), lint, benchmark and breakdown, HTML report, costs, stats, checks, verdict, grid + walk-forward, certificate recheck)
+- src/monte_neo/mcp/ - MCP server (monte-neo-mcp) + agent-facing tool functions
+- src/monte_neo/cli/verify_cmd.py - `monte-neo verify` command (CI exit codes)
+- src/monte_neo/backtest/export_signals.py - Bring-your-own-signals export
+- integrations/ - Claude Code plugin (skill, /verify, PostToolUse reminder hook, PreToolUse commit gate), Codex / Gemini / Cursor / Qwen Code agent configs (AGENT_RULES.md source of truth)
+- .claude-plugin/marketplace.json - Claude Code plugin marketplace entry
+- action.yml - Composite GitHub Action for strategy verification
+- server.json - Official MCP Registry entry (io.github.NeoZorK/monte-neo, PyPI package, `monte-neo mcp`)
+- tests/traps/ - Verifier Trap Suite (lying strategies + honest controls)
+- examples/verify_quickstart.py - Leaky vs causal strategy verifier demo
+- src/monte_neo/policy/ - HeuristicPolicy A (ResearchState + triage)
+- src/monte_neo/backtest/holdout.py - Train/holdout SMA helper
+- docs/api/holdout.md - Holdout API
+- docs/development/contributing.md - Contributing guide
+- .github/ISSUE_TEMPLATE/ - Bug / feature templates
+- docs/api/export.md - Research export API (schema / golden)
+- docs/api/policy.md - Local research policy triage
+- docs/project/mc_accel.md - MC Metal/MLX dispatch + 16GB budgets
+- src/monte_neo/__init__.py - Main package entry point
+- src/monte_neo/backtest/ - Professional fee-aware research bar engine + SMA sweep
+- src/monte_neo/oms/ - Paper OMS lane + Apple Silicon accel helpers
+
+#### Core Engine (core/)
+- src/monte_neo/core/__init__.py - Core exports
+- src/monte_neo/core/generator.py - Main indicator generation logic (entry point)
+- src/monte_neo/core/generator_search.py - Generator search and filtering logic
+- src/monte_neo/core/generator_utils.py - Generator constants and helpers
+- src/monte_neo/core/generator_worker.py - Generator parallel worker functions
+- src/monte_neo/core/gpu_engine.py - MLX GPU backtesting engine
+- src/monte_neo/core/gpu_lazy.py - Lazy GPU backtesting helpers
+- src/monte_neo/core/gpu_scenarios.py - GPU scenario backtesting helper
+- src/monte_neo/core/optimizer.py - Parameter optimization strategies
+- src/monte_neo/core/validator.py - Overfitting and robustness validation
+- src/monte_neo/core/acceleration/ - Directory for Metal/C++ accelerators (v0.0.4)
+
+#### Data Handling (data/)
+- src/monte_neo/data/__init__.py - Data module exports
+- src/monte_neo/data/downloader.py - Binance OHLCV data downloader
+- src/monte_neo/data/storage.py - Efficient Parquet storage handler
+- src/monte_neo/data/sampler.py - Bootstrap and synthetic data sampling
+- src/monte_neo/data/websocket.py - Binance WebSocket streaming wrapper
+
+#### Monte Carlo (monte_carlo/)
+- src/monte_neo/monte_carlo/__init__.py - MC module exports
+- src/monte_neo/monte_carlo/engine.py - Main simulation execution engine
+- src/monte_neo/monte_carlo/types.py - MC configuration and result types
+- src/monte_neo/monte_carlo/sequential.py - Sequential MC "Wizard" runner
+- src/monte_neo/monte_carlo/scenarios.py - Scenario generation logic
+- src/monte_neo/monte_carlo/shuffler.py - Return and block shuffling methods
+- src/monte_neo/monte_carlo/noise.py - Noise injection and slippage simulation
+- src/monte_neo/monte_carlo/sensitivity.py - Parameter sensitivity analysis
+- src/monte_neo/monte_carlo/walk_forward.py - Rolling walk-forward validation
+
+#### Metrics (metrics/)
+- src/monte_neo/metrics/__init__.py - Metrics module exports
+- src/monte_neo/metrics/calculator.py - Unified trading metrics calculator (entry point)
+- src/monte_neo/metrics/numba_funcs.py - Numba-optimized calculation functions
+- src/monte_neo/metrics/types.py - Metric data types and dataclasses
+- src/monte_neo/metrics/utils.py - Helper functions for metric calculations
+- src/monte_neo/metrics/profit_factor.py - Profit Factor calculation
+- src/monte_neo/metrics/sharpe.py - Sharpe and Sortino ratio metrics
+- src/monte_neo/metrics/drawdown.py - Max and average drawdown metrics
+- src/monte_neo/metrics/winrate.py - Winrate and expectancy metrics
+
+#### Trading Logic (indicators/)
+- src/monte_neo/indicators/__init__.py - Indicator exports
+- src/monte_neo/indicators/base.py - Abstract base indicator class
+- src/monte_neo/indicators/technical.py - Portfolio of technical indicators (entry point)
+- src/monte_neo/indicators/technical_lib.py - Core library of technical indicators
+- src/monte_neo/indicators/numba_funcs.py - Numba-optimized indicator functions
+- src/monte_neo/indicators/sma.py - Simple Moving Average implementation
+- src/monte_neo/indicators/rsi.py - Relative Strength Index implementation
+- src/monte_neo/indicators/macd.py - MACD implementation
+- src/monte_neo/indicators/custom.py - Build-your-own indicator builder
+- src/monte_neo/indicators/dynamic.py - Dynamic indicator with evolutionary generation
+
+#### Interface (cli/)
+- src/monte_neo/cli/__init__.py - CLI module exports
+- src/monte_neo/cli/entry.py - `monte-neo` entry point: dispatches verify / bench / mcp / --version without loading the research CLI
+- src/monte_neo/cli/app.py - Interactive research CLI and its argument parsing
+- src/monte_neo/cli/menu.py - Interactive arrow-navigation menu
+- src/monte_neo/cli/progress.py - Rich progress bars and ETA
+- src/monte_neo/cli/styles.py - Terminal styling and themes
+
+#### Visuals (visualization/)
+- src/monte_neo/visualization/__init__.py - Viz module exports
+- src/monte_neo/visualization/charts.py - Candlestick and signal charting
+- src/monte_neo/visualization/trades.py - Trade-by-trade visualization
+- src/monte_neo/visualization/metrics.py - Performance metrics dashboard
+
+#### Utilities (utils/)
+- src/monte_neo/utils/__init__.py - Utils module exports
+- src/monte_neo/utils/config.py - Configuration management
+- src/monte_neo/utils/logger.py - Standardized logging setup
+- src/monte_neo/utils/parallel.py - Multiprocessing and parallel execution
+
+### Tests (tests/)
+- tests/conftest.py - Shared pytest fixtures
+- tests/unit/ - Targeted unit tests for all modules
+  - tests/unit/test_dynamic_indicator.py - Tests for dynamic code generation and evolution
+  - tests/unit/test_gpu_engine_parallel.py - Tests for GPU parallel path selection
+  - tests/unit/test_binance_websocket.py - Tests for Binance WebSocket streaming
+  - tests/unit/legacy_coverage/ - Legacy gap-filling tests for the frozen research lanes (not extended)
+- tests/traps/ - Verifier Trap Suite (strategies that lie + honest controls)
+- tests/integration/ - End-to-end workflow tests
+- tests/stress/ - Memory and CPU performance stress tests
+
+### Utility Scripts (scripts/)
+- scripts/run_full_test_suite.sh - Master verification script (uv + docker)
+- scripts/check_system.py - Native verification of Genetic Algorithms & Dynamic Indicators
+- scripts/verify_hardware.py - Float8 / Metal hardware check (Apple Silicon)
+- scripts/experiments/ - One-off Metal / MLX experiments, not maintained
+- docs/community.md - Where to ask, report, contribute and submit
+- docs/guides/cli.md - Every command with its --help output
+- scripts/neo_style.py - Shared dark style (glows, grid, terminal window) of every demo GIF, after neozork.github.io
+- scripts/make_logo.py - Draws the Monte-Neo icon (docs/assets/logo-icon.svg and avatar.png)
+- scripts/make_demo_gif.py - Renders docs/assets/demo-verify.gif from real verify output
+- scripts/validate_on_real_quotes.py - Runs the quote checks on real recordings (honest strategies, foresight control, planted lead-lag) and prints what happened
+- scripts/requirements/runtime.txt - Hash-locked runtime dependencies (made from uv.lock with uv export; used for the SBOM; a test keeps it in step with the lock)
+- scripts/pin_release.py - Writes the hash-locked requirement line of a release on PyPI (the verifier image installs it with --require-hashes)
+- scripts/make_arrival_gif.py - Renders docs/assets/demo-arrival.gif from live verify_quotes runs
+- docs/project/PACKAGING.md - PyPI / TestPyPI free packaging checklist
+- SECURITY.md - Security policy and threat model
+- .github/workflows/security.yml - Bandit and pip-audit on every push, PR and weekly
+- .github/workflows/scorecard.yml - OpenSSF Scorecard (weekly)
+- docs/gallery.md - Gallery of example HTML reports (leak, no edge, honest, grid, universe, bad ticks)
+- docs/assets/reports/ - The example reports (generated by scripts/make_report_gallery.py)
+- scripts/make_report_gallery.py - Regenerate the example reports
+- src/monte_neo/verify/report_charts.py - SVG charts of the HTML report
+- src/monte_neo/verify/report_data.py - Data behind the report's charts (monthly returns, histogram, rolling Sharpe, cost curve, trade statistics)
+- src/monte_neo/verify/confidence.py - Bootstrap confidence intervals and the Minimum Track Record Length
+- src/monte_neo/verify/pbo.py - Probability of Backtest Overfitting (CSCV) for parameter searches
+- src/monte_neo/verify/claim.py - Claimed numbers against verified ones (--claim)
+- src/monte_neo/verify/microstructure.py - Spread estimate from high and low, capacity from volume
+- src/monte_neo/verify/alpha_beta.py - alpha after beta (Newey-West) gate
+- src/monte_neo/verify/cost_profiles.py - fee tiers, spread from quotes, doubled-cost and cost-realism gates
+- src/monte_neo/verify/regime_checks.py - regime_stability row
+- src/monte_neo/verify/data_contract.py - point-in-time publication and universe-membership validator
+- src/monte_neo/verify/execution.py - volume-capped execution with partial fills and square-root impact
+- src/monte_neo/verify/funding.py - funding and borrow rate series applied to held weights
+- src/monte_neo/verify/portfolio_risk.py - portfolio CVaR, risk contribution, correlations
+- docs/guides/coverage-limits.md - what is and is not covered
+- docs/guides/hall-of-fame.md - Hall of Fame guide: tiers, score, limits, submit/attest/build (rule blocks generated from src/monte_neo/hall/hall_rules_v1.json)
+- docs/hall-of-fame.md - generated Hall of Fame tables, medals, history (monte-neo hall build)
+- hall_of_fame/ - entries, certificates, maintainer_keys.json, history.jsonl, badges/, archive/
+- src/monte_neo/hall/ - Hall of Fame: rules (hall_rules_v1.json), entry checks, ranking, render, build
+- src/monte_neo/cli/hall_cmd.py - monte-neo hall build / submit / attest
+- docs/guides/arl.md - ARL levels, depth and honest rules (tables generated from src/monte_neo/arl_rules_v2.json)
+- docs/guides/profiles.md - Strategy-type profiles (tables generated from src/monte_neo/profiles/profiles_v1.json)
+- docs/guides/options.md - Options verification: input, checks, what is not assessed
+- docs/guides/arl-calibration.md - ARL on the Trap Suite (generated by scripts/arl_calibration.py)
+- src/monte_neo/arl_rules_v2.json, arl_rules.py, arl_depth.py - the single source of truth for ARL, its loader and depth
+- src/monte_neo/catalog/ (catalog_rules_v1.json, classify.py, measure.py, mask.py) - catalog labelling: rules, measured metrics, type mask
+- src/monte_neo/cli/catalog_cmd.py - monte-neo catalog: classify, mask, categories
+- src/monte_neo/verify/sealed_holdout.py - holdout that opens once (the only source of D4)
+- src/monte_neo/cli/readiness_cmd.py - monte-neo readiness
+- src/monte_neo/verify/survivorship.py - survivorship bias priced from declared delisted names
+- src/monte_neo/verify/rebalance_phase.py - rebalance_timing_luck for verify
+- src/monte_neo/verify/basket_checks.py - selection vs timing and alpha after two betas for baskets
+- tests/unit/test_basket_gates.py, test_advice_repairs.py, test_live_source.py - tests of the basket gates, advice and live source
+- tests/unit/test_coverage_gaps_v055.py - tests of the four modules above
+- docs/guides/gates-alpha-cost-regime.md - guide to the alpha, cost and regime gates
+- tests/unit/test_alpha_beta.py, tests/unit/test_cost_regime_gates.py - tests of those gates
+- src/monte_neo/verify/quotes.py - Top-of-book quotes with arrival time: loading, quote quality, bars on the exchange and arrival clocks
+- src/monte_neo/verify/arrival.py - Arrival look-ahead, latency scan and latency Monte Carlo on quotes
+- src/monte_neo/verify/quotes_probes.py - The look-ahead probes of verify_strategy, run on the arrival bars of a quote run
+- src/monte_neo/verify/quotes_verdict.py - verify_quotes: one certificate for a strategy run on quotes with arrival time
+- src/monte_neo/verify/report_latency.py - "Time and latency" section and chart of the HTML report
+- src/monte_neo/data/quote_recorder.py - Records Binance futures bookTicker quotes with latency for verify --quotes
+- src/monte_neo/cli/quotes_cmd.py - monte-neo verify --quotes and --demo-quotes
+- .github/workflows/language-guard.yml - CI: runs the language guard on pull requests and on main
+- tests/unit/test_language_guard.py - Tests of the language guard
+- strategy_lab/README.md - Strategy Lab: rules against self-deception and the commands to run it (data in strategy_lab/data, work and logs are git-ignored)
+- strategy_lab/results/summary.json - Per-idea verdict, ARL, certificate id, report hash, trials, date: input for the Hall of Fame
+- examples/strategies/<name>/ - Ten Strategy Lab ideas: strategy.py (signal or returns), card.md (idea, limits, authors), report.md (generated review)
+- scripts/strategy_lab/fetch_data.py - Resumable local download of public Binance klines and funding with SHA-256 and a manifest
+- scripts/strategy_lab/labcore.py, labstages.py - Data slices, stages (prepare, discovery, validation, holdout), freeze gate
+- scripts/strategy_lab/run_all.py, watchdog.sh - Runner with resume, status, log, ETA, progress bar, RAM/thread limits
+- scripts/strategy_lab/freeze.py, analyze.py - Freeze a candidate before the holdout; write report.md files and summary.json
+- tests/unit/test_strategy_lab.py - Strategy Lab: causal signals, freeze gate, end-to-end holdout on synthetic data
