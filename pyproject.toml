@@ -1,6 +1,6 @@
 # 📡 Signals → https://194-242-56-10.sslip.io/m/gh
 [build-system]
-requires = ["hatchling>=1.24,<1.26"]
+requires = ["hatchling>=1.24,<1.34"]
 build-backend = "hatchling.build"
 
 [project]
